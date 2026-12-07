@@ -1,0 +1,77 @@
+@baseUrl = http://localhost:5000
+
+### 1. Müşteri 1 Oluştur (Ayşe)
+POST {{baseUrl}}/api/customers
+Content-Type: application/json
+
+{
+  "fullName": "Ayşe Yılmaz",
+  "email": "ayse@example.com",
+  "phoneNumber": "05551112233"
+}
+
+### 2. Müşteri 2 Oluştur (Mehmet)
+POST {{baseUrl}}/api/customers
+Content-Type: application/json
+
+{
+  "fullName": "Mehmet Kaya",
+  "email": "mehmet@example.com",
+  "phoneNumber": "05554445566"
+}
+
+### 3. Ayşe'ye TRY Hesabı Aç (CustomerId: 1)
+POST {{baseUrl}}/api/accounts
+Content-Type: application/json
+
+{
+  "customerId": 1,
+  "currency": "TRY",
+  "initialBalance": 1000.00
+}
+
+### 4. Mehmet'e TRY Hesabı Aç (CustomerId: 2)
+POST {{baseUrl}}/api/accounts
+Content-Type: application/json
+
+{
+  "customerId": 2,
+  "currency": "TRY",
+  "initialBalance": 250.00
+}
+
+### 5. Ayşe'nin Hesabına Para Yatır (AccountId: 1)
+POST {{baseUrl}}/api/transactions/deposit
+Content-Type: application/json
+
+{
+  "accountId": 1,
+  "amount": 500.00,
+  "description": "Ek bakiye yatırma"
+}
+
+### 6. Ayşe'den Mehmet'e Transfer Yap (1 -> 2, Tutar: 300)
+POST {{baseUrl}}/api/transactions/transfer
+Content-Type: application/json
+
+{
+  "sourceAccountId": 1,
+  "destinationAccountId": 2,
+  "amount": 300.00,
+  "description": "Kira payı transferi"
+}
+
+### 7. Yetersiz Bakiye Testi (400 Bad Request dönmeli)
+POST {{baseUrl}}/api/transactions/withdraw
+Content-Type: application/json
+
+{
+  "accountId": 2,
+  "amount": 9999.00,
+  "description": "Hata testi"
+}
+
+### 8. Ayşe'nin Hareket Dökümü ve Özeti
+GET {{baseUrl}}/api/transactions/account/1
+###
+GET {{baseUrl}}/api/transactions/account/1/summary

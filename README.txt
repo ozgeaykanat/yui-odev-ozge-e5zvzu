@@ -1,0 +1,2 @@
+### Arayüze Erişim
+Yerel geliştirme ortamında uygulama **`http://localhost:5000`** üzerinden hizmet verir (`https://` yerine `http://` kullanın). Üretim ortamında HTTPS sonlandırma reverse proxy (Nginx vb.) katmanında yapılandırılır.

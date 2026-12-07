@@ -1,0 +1,1448 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TransferKasa — Hesap &amp; Hareket Ekranı</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #eef1f5;
+      --bg-mesh: radial-gradient(circle at 10% 0%, rgba(37, 99, 235, 0.06), transparent 42%),
+                 radial-gradient(circle at 90% 6%, rgba(5, 150, 105, 0.06), transparent 38%);
+      --surface: #ffffff;
+      --surface-soft: #f8fafc;
+      --surface-well: #f1f5f9;
+      --border: #dce3ec;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --muted: #475569;
+      --faint: #64748b;
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --accent: #059669;
+      --ok-bg: #ecfdf5;
+      --ok-text: #047857;
+      --ok-border: #a7f3d0;
+      --err-bg: #fff1f2;
+      --err-text: #be123c;
+      --err-border: #fecdd3;
+      --shadow-card:
+        0 14px 28px -12px rgba(15, 23, 42, 0.11),
+        0 4px 10px -3px rgba(15, 23, 42, 0.05),
+        inset 0 1px 0 rgba(255, 255, 255, 0.95);
+      --shadow-float:
+        0 18px 34px -12px rgba(15, 23, 42, 0.16),
+        0 6px 14px -4px rgba(15, 23, 42, 0.07),
+        inset 0 1px 0 rgba(255, 255, 255, 0.95);
+      --shadow-btn:
+        0 3px 6px -1px rgba(15, 23, 42, 0.08),
+        0 1px 2px rgba(15, 23, 42, 0.05),
+        inset 0 1px 0 rgba(255, 255, 255, 0.9);
+      --shadow-inset: inset 0 2px 4px rgba(15, 23, 42, 0.05);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background-color: var(--bg);
+      background-image: var(--bg-mesh);
+      background-attachment: fixed;
+      color: var(--text);
+      font-family: "Plus Jakarta Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .mono {
+      font-family: "JetBrains Mono", Consolas, monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .top-shell {
+      max-width: 1260px;
+      margin: 0 auto;
+      padding: 22px 28px 0;
+    }
+
+    header {
+      background: transparent;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.28);
+      padding: 0 0 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-badge {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(145deg, #3b82f6, #1d4ed8);
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 14px;
+      display: grid;
+      place-items: center;
+      box-shadow:
+        0 6px 14px -4px rgba(37, 99, 235, 0.45),
+        inset 0 1px 1px rgba(255, 255, 255, 0.5);
+    }
+
+    .brand-name {
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: var(--faint);
+    }
+
+    .hdr-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .ping-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.72);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-btn);
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.18);
+    }
+
+    .ping-pill.err {
+      color: var(--err-text);
+      background: var(--err-bg);
+      border-color: var(--err-border);
+    }
+
+    .ping-pill.err .status-dot {
+      background: var(--err-text);
+      box-shadow: 0 0 0 3px rgba(190, 18, 60, 0.16);
+    }
+
+    button {
+      height: 38px;
+      padding: 0 15px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background: linear-gradient(180deg, #ffffff, #f8fafc);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: var(--shadow-btn);
+      cursor: pointer;
+      transition: transform 0.14s ease, box-shadow 0.16s ease, border-color 0.16s ease, background 0.16s ease;
+    }
+
+    button:hover:not(:disabled) {
+      border-color: #94a3b8;
+      background: linear-gradient(180deg, #ffffff, #f1f5f9);
+      transform: translateY(-1.5px);
+      box-shadow: 0 6px 14px -4px rgba(15, 23, 42, 0.14), inset 0 1px 0 #ffffff;
+    }
+
+    button:active:not(:disabled) {
+      transform: translateY(1px);
+      box-shadow: var(--shadow-inset);
+    }
+
+    button:disabled {
+      opacity: 0.48;
+      cursor: not-allowed;
+    }
+
+    .primary {
+      background: linear-gradient(180deg, #3b82f6, var(--primary));
+      color: #ffffff;
+      border: 1px solid var(--primary-dark);
+      box-shadow:
+        0 8px 16px -6px rgba(37, 99, 235, 0.45),
+        inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    }
+
+    .primary:hover:not(:disabled) {
+      background: linear-gradient(180deg, #2563eb, var(--primary-dark));
+      border-color: #1e40af;
+      box-shadow:
+        0 10px 20px -6px rgba(37, 99, 235, 0.55),
+        inset 0 1px 0 rgba(255, 255, 255, 0.4);
+    }
+
+    .sm {
+      height: 28px;
+      padding: 0 10px;
+      font-size: 11.5px;
+      border-radius: 8px;
+    }
+
+    .wrap {
+      max-width: 1260px;
+      margin: 0 auto;
+      padding: 20px 28px 72px;
+      display: grid;
+      gap: 22px;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+
+    .stat {
+      position: relative;
+      background: linear-gradient(180deg, #ffffff 0%, #f9fbfe 100%);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px 22px;
+      box-shadow: var(--shadow-card);
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .stat:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-float);
+    }
+
+    .stat-k {
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--faint);
+    }
+
+    .stat-v {
+      margin-top: 6px;
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--text);
+      letter-spacing: -0.02em;
+    }
+
+    .stat:nth-child(2) .stat-v {
+      color: var(--primary-dark);
+    }
+
+    .stat:nth-child(3) .stat-v {
+      color: var(--accent);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1.15fr;
+      gap: 22px;
+      align-items: start;
+    }
+
+    .box {
+      background: linear-gradient(180deg, #ffffff 0%, #fcfdfe 100%);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 22px 24px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .box-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 14px;
+      margin-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+
+    .box-title {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      color: var(--text);
+    }
+
+    .form-grid {
+      display: grid;
+      gap: 12px;
+    }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    label {
+      display: grid;
+      gap: 5px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    input, select {
+      width: 100%;
+      height: 38px;
+      padding: 0 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-soft);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13px;
+      box-shadow: var(--shadow-inset);
+      transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+    }
+
+    input:focus, select:focus {
+      outline: none;
+      background: #ffffff;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15), var(--shadow-inset);
+    }
+
+    .phone {
+      display: flex;
+      height: 38px;
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      background: var(--surface-soft);
+      box-shadow: var(--shadow-inset);
+      overflow: hidden;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+    }
+
+    .phone:focus-within {
+      background: #ffffff;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15), var(--shadow-inset);
+    }
+
+    .phone span {
+      padding: 0 11px;
+      display: inline-flex;
+      align-items: center;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--primary-dark);
+      background: var(--surface-well);
+      border-right: 1px solid var(--border);
+    }
+
+    .phone input {
+      border: none;
+      border-radius: 0;
+      background: transparent;
+      box-shadow: none !important;
+    }
+
+    .sep {
+      height: 1px;
+      background: var(--border);
+      margin: 20px 0;
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      padding: 4px;
+      border-radius: 12px;
+      background: var(--surface-well);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-inset);
+      margin-bottom: 16px;
+    }
+
+    .tabs button {
+      height: 34px;
+      font-size: 12.5px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      border-radius: 9px;
+      box-shadow: none;
+      transform: none !important;
+    }
+
+    .tabs button:hover:not(.active) {
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.55);
+    }
+
+    .tabs button.active {
+      background: #ffffff;
+      color: var(--primary-dark);
+      border-color: var(--border);
+      box-shadow: var(--shadow-btn);
+    }
+
+    .hidden { display: none; }
+
+    .filter-bar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .filter-bar input, .filter-bar select {
+      height: 34px;
+      width: auto;
+      min-width: 150px;
+      font-size: 12.5px;
+    }
+
+    .tx-filters {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 11px;
+      margin-bottom: 16px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+      align-items: end;
+    }
+
+    .tx-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(275px, 1fr));
+      gap: 16px;
+    }
+
+    .card {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: linear-gradient(165deg, #ffffff 0%, #f6f9fc 100%);
+      padding: 16px 18px;
+      display: grid;
+      gap: 9px;
+      box-shadow: var(--shadow-card);
+      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-3px);
+      border-color: #93c5fd;
+      box-shadow: var(--shadow-float);
+    }
+
+    .card.passive {
+      opacity: 0.76;
+      background: linear-gradient(165deg, #f8fafc 0%, #eef2f6 100%);
+      border-style: dashed;
+      border-color: var(--border-strong);
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .bal {
+      font-size: 21px;
+      font-weight: 800;
+      color: var(--text);
+      letter-spacing: -0.02em;
+    }
+
+    .meta {
+      font-size: 12px;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .card-btns {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+
+    .tbl-wrap {
+      overflow-x: auto;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: #ffffff;
+      box-shadow: var(--shadow-inset);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    th {
+      text-align: left;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--faint);
+      font-weight: 700;
+      padding: 11px 13px;
+      background: var(--surface-well);
+      border-bottom: 1px solid var(--border);
+    }
+
+    td {
+      padding: 11px 13px;
+      border-bottom: 1px solid var(--border);
+      color: var(--muted);
+    }
+
+    tbody tr {
+      cursor: pointer;
+      transition: background 0.14s ease;
+    }
+
+    tbody tr:hover {
+      background: #eff6ff;
+    }
+
+    tr:last-child td { border-bottom: none; }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      border: 1px solid var(--border);
+      background: var(--surface-well);
+      color: var(--text);
+    }
+
+    .tag.in {
+      color: var(--ok-text);
+      background: var(--ok-bg);
+      border-color: var(--ok-border);
+    }
+
+    .tag.out {
+      color: var(--err-text);
+      background: var(--err-bg);
+      border-color: var(--err-border);
+    }
+
+    .detail-box {
+      margin-top: 16px;
+      padding: 16px 18px;
+      border-radius: 14px;
+      border: 1px solid #bfdbfe;
+      background: linear-gradient(180deg, #f8fbff 0%, #eff6ff 100%);
+      box-shadow: var(--shadow-card);
+    }
+
+    .detail-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+      font-size: 12.5px;
+    }
+
+    .detail-k {
+      color: var(--faint);
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .detail-v {
+      color: var(--text);
+      margin-top: 3px;
+      word-break: break-word;
+    }
+
+    .pager {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    .pager-btns {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    #toast {
+      position: fixed;
+      right: 22px;
+      bottom: 22px;
+      max-width: 390px;
+      padding: 12px 16px;
+      border-radius: 12px;
+      border: 1px solid var(--border-strong);
+      background: #ffffff;
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: var(--shadow-float);
+      display: none;
+      z-index: 40;
+    }
+
+    #toast.ok {
+      display: block;
+      border-color: var(--ok-border);
+      background: var(--ok-bg);
+      color: var(--ok-text);
+    }
+
+    #toast.err {
+      display: block;
+      border-color: var(--err-border);
+      background: var(--err-bg);
+      color: var(--err-text);
+    }
+
+    @media (max-width: 900px) {
+      .grid-2, .stats { grid-template-columns: 1fr; }
+      .top-shell, .wrap { padding-left: 16px; padding-right: 16px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="top-shell">
+    <header>
+      <div class="brand">
+        <div class="brand-badge mono">TK</div>
+        <div>
+          <div class="brand-name">TransferKasa</div>
+          <div class="brand-sub">Hesap &amp; Hareket Ekranı</div>
+        </div>
+      </div>
+      <div class="hdr-right">
+        <div id="pingPill" class="ping-pill">
+          <span class="status-dot"></span>
+          <span id="pingStatus" class="mono">bağlanıyor...</span>
+        </div>
+        <button onclick="loadAll(true)">Yenile</button>
+      </div>
+    </header>
+  </div>
+
+  <main class="wrap">
+    <section class="stats">
+      <div class="stat">
+        <div class="stat-k">Hesap Sayısı</div>
+        <div id="sAccounts" class="stat-v mono">0</div>
+      </div>
+      <div class="stat">
+        <div class="stat-k">Toplam TRY Bakiye</div>
+        <div id="sBalance" class="stat-v mono">0,00 ₺</div>
+      </div>
+      <div class="stat">
+        <div class="stat-k">Toplam Hareket Kaydı</div>
+        <div id="sTx" class="stat-v mono">0</div>
+      </div>
+    </section>
+
+    <section class="grid-2">
+      <div class="box">
+        <div class="box-head">
+          <h2 class="box-title">Müşteri ve Hesap</h2>
+        </div>
+
+        <div class="form-grid">
+          <label>
+            Ad Soyad
+            <input id="cName" type="text" placeholder="Örn: Özge Kaya" />
+          </label>
+          <div class="row-2">
+            <label>
+              E-posta
+              <input id="cEmail" type="email" placeholder="ozge@ornek.com" />
+            </label>
+            <label>
+              Telefon
+              <div class="phone">
+                <span class="mono">+90</span>
+                <input id="cPhone" type="tel" inputmode="numeric" maxlength="13" placeholder="5XX XXX XX XX" oninput="fmtPhone(this)" />
+              </div>
+            </label>
+          </div>
+          <button id="bCust" class="primary" onclick="addCustomer()">Müşteri Ekle</button>
+        </div>
+
+        <div class="sep"></div>
+
+        <div class="form-grid">
+          <label>
+            Müşteri
+            <select id="aCust"></select>
+          </label>
+          <div class="row-2">
+            <label>
+              Para Birimi
+              <select id="aCurr">
+                <option value="TRY">TRY</option>
+                <option value="USD">USD</option>
+                <option value="EUR">EUR</option>
+              </select>
+            </label>
+            <label>
+              Açılış Bakiyesi
+              <input id="aBal" type="number" step="0.01" min="0" value="1000.00" class="mono" />
+            </label>
+          </div>
+          <button id="bAcc" onclick="addAccount()">Hesap Aç</button>
+        </div>
+      </div>
+
+      <div class="box">
+        <div class="box-head">
+          <h2 class="box-title">İşlemler</h2>
+        </div>
+
+        <div class="tabs">
+          <button id="t-transfer" class="active" onclick="setTab('transfer')">Transfer</button>
+          <button id="t-deposit" onclick="setTab('deposit')">Yatırma</button>
+          <button id="t-withdraw" onclick="setTab('withdraw')">Çekme</button>
+        </div>
+
+        <div id="f-transfer" class="form-grid">
+          <div class="row-2">
+            <label>
+              Gönderen
+              <select id="trSrc" class="mono"></select>
+            </label>
+            <label>
+              Alıcı
+              <select id="trDst" class="mono"></select>
+            </label>
+          </div>
+          <div class="row-2">
+            <label>
+              Tutar
+              <input id="trAmt" type="number" step="0.01" min="0.01" value="250.00" class="mono" />
+            </label>
+            <label>
+              Açıklama
+              <input id="trDesc" type="text" placeholder="Açıklama (opsiyonel)" />
+            </label>
+          </div>
+          <button id="bTr" class="primary" onclick="doTransfer()">Transfer Yap</button>
+        </div>
+
+        <div id="f-deposit" class="form-grid hidden">
+          <label>
+            Hesap
+            <select id="depAcc" class="mono"></select>
+          </label>
+          <div class="row-2">
+            <label>
+              Tutar
+              <input id="depAmt" type="number" step="0.01" min="0.01" value="500.00" class="mono" />
+            </label>
+            <label>
+              Açıklama
+              <input id="depDesc" type="text" placeholder="Açıklama (opsiyonel)" />
+            </label>
+          </div>
+          <button id="bDep" class="primary" onclick="doDeposit()">Para Yatır</button>
+        </div>
+
+        <div id="f-withdraw" class="form-grid hidden">
+          <label>
+            Hesap
+            <select id="wAcc" class="mono"></select>
+          </label>
+          <div class="row-2">
+            <label>
+              Tutar
+              <input id="wAmt" type="number" step="0.01" min="0.01" value="150.00" class="mono" />
+            </label>
+            <label>
+              Açıklama
+              <input id="wDesc" type="text" placeholder="Açıklama (opsiyonel)" />
+            </label>
+          </div>
+          <button id="bW" class="primary" onclick="doWithdraw()">Para Çek</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="box">
+      <div class="box-head">
+        <h2 class="box-title">Hesaplar</h2>
+        <div class="filter-bar">
+          <input id="qAcc" type="search" placeholder="İsim veya hesap no ara..." oninput="drawAccounts()" />
+          <select id="fCurr" onchange="drawAccounts()">
+            <option value="">Tüm Para Birimleri</option>
+            <option value="TRY">TRY</option>
+            <option value="USD">USD</option>
+            <option value="EUR">EUR</option>
+          </select>
+          <select id="fStatus" onchange="drawAccounts()">
+            <option value="">Tüm Durumlar</option>
+            <option value="active">Aktif</option>
+            <option value="passive">Pasif</option>
+          </select>
+        </div>
+      </div>
+      <div id="accCards" class="cards"></div>
+    </section>
+
+    <section class="box">
+      <div class="box-head">
+        <h2 class="box-title">Hareketler</h2>
+        <span class="brand-sub">Detay için satıra tıkla</span>
+      </div>
+
+      <div class="tx-filters">
+        <label>
+          Hesap
+          <select id="fltAcc" class="mono" onchange="applyTxFilters()">
+            <option value="">Tüm Hesaplar</option>
+          </select>
+        </label>
+        <label>
+          İşlem Türü
+          <select id="fltType" onchange="applyTxFilters()">
+            <option value="">Tümü</option>
+            <option value="Deposit">Deposit (Yatırma)</option>
+            <option value="Withdraw">Withdraw (Çekme)</option>
+            <option value="TransferDebit">TransferDebit (Giden)</option>
+            <option value="TransferCredit">TransferCredit (Gelen)</option>
+          </select>
+        </label>
+        <label>
+          Başlangıç Tarihi
+          <input id="fltFrom" type="date" onchange="applyTxFilters()" />
+        </label>
+        <label>
+          Bitiş Tarihi
+          <input id="fltTo" type="date" onchange="applyTxFilters()" />
+        </label>
+        <label>
+          Min Tutar
+          <input id="fltMin" type="number" step="0.01" min="0" placeholder="0.00" class="mono" onchange="applyTxFilters()" />
+        </label>
+        <label>
+          Max Tutar
+          <input id="fltMax" type="number" step="0.01" min="0" placeholder="Sınırsız" class="mono" onchange="applyTxFilters()" />
+        </label>
+        <label>
+          Sıralama
+          <select id="fltSort" onchange="applyTxFilters()">
+            <option value="date:desc">Tarih (Yeni → Eski)</option>
+            <option value="date:asc">Tarih (Eski → Yeni)</option>
+            <option value="amount:desc">Tutar (Yüksek → Düşük)</option>
+            <option value="amount:asc">Tutar (Düşük → Yüksek)</option>
+            <option value="id:desc">ID (Azalan)</option>
+            <option value="id:asc">ID (Artan)</option>
+          </select>
+        </label>
+        <label>
+          Sayfa Boyutu
+          <select id="fltSize" onchange="applyTxFilters()">
+            <option value="10">10</option>
+            <option value="20" selected>20</option>
+            <option value="50">50</option>
+          </select>
+        </label>
+        <div class="tx-actions">
+          <button type="button" onclick="resetTxFilters()">Sıfırla</button>
+        </div>
+      </div>
+
+      <div class="tbl-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Tarih</th>
+              <th>Hesap</th>
+              <th>Tür</th>
+              <th>Tutar</th>
+              <th>Grup</th>
+              <th>Açıklama</th>
+            </tr>
+          </thead>
+          <tbody id="txRows"></tbody>
+        </table>
+      </div>
+
+      <div class="pager">
+        <span id="txPagerInfo" class="mono">0 kayıt</span>
+        <div class="pager-btns">
+          <button id="btnPrevPage" class="sm" onclick="changePage(-1)">Önceki</button>
+          <span id="txPageLabel" class="mono">Sayfa 1 / 1</span>
+          <button id="btnNextPage" class="sm" onclick="changePage(1)">Sonraki</button>
+        </div>
+      </div>
+
+      <div id="txDetailBox" class="detail-box hidden">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+          <strong style="font-size:13px; color:var(--text);">İşlem Detayı</strong>
+          <button class="sm" onclick="closeTxDetail()">Kapat</button>
+        </div>
+        <div id="txDetailContent" class="detail-grid"></div>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast"></div>
+
+  <script>
+    const ROUTES = {
+      customers: "/api/customers",
+      accounts: "/api/accounts",
+      accountStatus: (id) => `/api/accounts/${id}/status`,
+      transactions: "/api/transactions",
+      transactionById: (id) => `/api/transactions/${id}`,
+      deposit: "/api/transactions/deposit",
+      withdraw: "/api/transactions/withdraw",
+      transfer: "/api/transactions/transfer"
+    };
+
+    const db = {
+      accounts: [],
+      txItems: [],
+      txTotal: 0,
+      txPage: 1,
+      txTotalPages: 1,
+      custNames: new Map(),
+      accInfo: new Map()
+    };
+
+    function toast(msg, err = false) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.className = err ? "err" : "ok";
+      clearTimeout(window.__t);
+      window.__t = setTimeout(() => { el.className = ""; }, 4000);
+    }
+
+    function fmtPhone(input) {
+      let d = input.value.replace(/\D/g, "");
+      if (d.startsWith("0")) d = d.slice(1);
+      d = d.slice(0, 10);
+      if (d.length > 8) input.value = `${d.slice(0, 3)} ${d.slice(3, 6)} ${d.slice(6, 8)} ${d.slice(8)}`;
+      else if (d.length > 6) input.value = `${d.slice(0, 3)} ${d.slice(3, 6)} ${d.slice(6)}`;
+      else if (d.length > 3) input.value = `${d.slice(0, 3)} ${d.slice(3)}`;
+      else input.value = d;
+    }
+
+    function esc(v) {
+      return String(v ?? "")
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;");
+    }
+
+    function money(n) {
+      return Number(n || 0).toLocaleString("tr-TR", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      });
+    }
+
+    function fmtDate(iso) {
+      if (!iso) return "—";
+      const d = new Date(iso);
+      return Number.isNaN(d.getTime()) ? String(iso) : d.toLocaleString("tr-TR");
+    }
+
+function isActiveStatus(raw) {
+  if (raw === 1 || raw === "1" || raw === "Active") return true;
+  if (raw === 2 || raw === "2" || raw === "Passive" || raw === "Inactive") return false;
+  return Number(raw) === 1;
+}
+
+    function ownerOf(a) {
+      const direct = a.customerFullName ?? a.CustomerFullName ?? a.customerName ?? a.CustomerName;
+      if (direct) return String(direct).trim();
+      const cid = Number(a.customerId ?? a.CustomerId);
+      return db.custNames.get(cid) || `Müşteri #${cid}`;
+    }
+
+    async function callApi(url, opts = {}) {
+      const res = await fetch(url, {
+        headers: { "Content-Type": "application/json", ...(opts.headers || {}) },
+        ...opts
+      });
+      const txt = await res.text();
+      let data = null;
+      try { data = txt ? JSON.parse(txt) : null; } catch { data = txt; }
+      if (!res.ok) {
+        throw new Error((data && (data.message || data.detail || data.title)) || txt || `Hata (${res.status})`);
+      }
+      return data;
+    }
+
+    async function busy(btnId, fn) {
+      const b = document.getElementById(btnId);
+      if (b) b.disabled = true;
+      try { return await fn(); } finally { if (b) b.disabled = false; }
+    }
+
+    function setTab(name) {
+      for (const t of ["transfer", "deposit", "withdraw"]) {
+        document.getElementById(`t-${t}`).classList.toggle("active", t === name);
+        document.getElementById(`f-${t}`).classList.toggle("hidden", t !== name);
+      }
+    }
+
+    function pick(role, id) {
+      setTab(role === "deposit" ? "deposit" : "transfer");
+      if (role === "source") document.getElementById("trSrc").value = String(id);
+      if (role === "dest") document.getElementById("trDst").value = String(id);
+      if (role === "deposit") document.getElementById("depAcc").value = String(id);
+    }
+
+    function filterByAccount(id) {
+      document.getElementById("fltAcc").value = String(id);
+      db.txPage = 1;
+      loadTransactions();
+      document.getElementById("txRows")?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+
+    function copyVal(v) {
+      navigator.clipboard?.writeText(String(v)).then(() => toast(`Kopyalandı: ${v}`));
+    }
+
+    async function toggleAccountStatus(id, currentStatus) {
+  const acc = db.accounts.find(x => Number(x.id ?? x.Id) === Number(id));
+  const rawStatus = acc ? (acc.status ?? acc.Status) : currentStatus;
+  const active = isActiveStatus(rawStatus);
+  const nextStatus = active ? 2 : 1;
+  try {
+    await callApi(ROUTES.accountStatus(id), {
+      method: "PATCH",
+      body: JSON.stringify({ status: nextStatus })
+    });
+    toast(`Hesap #${id} ${nextStatus === 2 ? "pasife alındı" : "aktif yapıldı"}.`);
+    await loadAll(false);
+  } catch (e) {
+    toast(e.message, true);
+  }
+}
+
+    async function addCustomer() {
+      await busy("bCust", async () => {
+        try {
+          const digits = document.getElementById("cPhone").value.replace(/\D/g, "");
+          if (!/^5\d{9}$/.test(digits)) throw new Error("Telefon 5 ile başlayan 10 hane olmalı.");
+          await callApi(ROUTES.customers, {
+            method: "POST",
+            body: JSON.stringify({
+              fullName: document.getElementById("cName").value.trim(),
+              email: document.getElementById("cEmail").value.trim(),
+              phoneNumber: `+90${digits}`
+            })
+          });
+          document.getElementById("cName").value = "";
+          document.getElementById("cEmail").value = "";
+          document.getElementById("cPhone").value = "";
+          toast("Müşteri eklendi.");
+          await loadAll(false);
+        } catch (e) { toast(e.message, true); }
+      });
+    }
+
+    async function addAccount() {
+      await busy("bAcc", async () => {
+        try {
+          const customerId = Number(document.getElementById("aCust").value);
+          if (!customerId) throw new Error("Önce bir müşteri seçin.");
+          await callApi(ROUTES.accounts, {
+            method: "POST",
+            body: JSON.stringify({
+              customerId,
+              currency: document.getElementById("aCurr").value,
+              initialBalance: Number(document.getElementById("aBal").value)
+            })
+          });
+          toast("Hesap açıldı.");
+          await loadAll(false);
+        } catch (e) { toast(e.message, true); }
+      });
+    }
+
+    async function doTransfer() {
+      await busy("bTr", async () => {
+        try {
+          await callApi(ROUTES.transfer, {
+            method: "POST",
+            body: JSON.stringify({
+              sourceAccountId: Number(document.getElementById("trSrc").value),
+              destinationAccountId: Number(document.getElementById("trDst").value),
+              amount: Number(document.getElementById("trAmt").value),
+              description: document.getElementById("trDesc").value.trim()
+            })
+          });
+          document.getElementById("trDesc").value = "";
+          toast("Transfer tamamlandı.");
+          await loadAll(false);
+        } catch (e) { toast(e.message, true); }
+      });
+    }
+
+    async function doDeposit() {
+      await busy("bDep", async () => {
+        try {
+          await callApi(ROUTES.deposit, {
+            method: "POST",
+            body: JSON.stringify({
+              accountId: Number(document.getElementById("depAcc").value),
+              amount: Number(document.getElementById("depAmt").value),
+              description: document.getElementById("depDesc").value.trim()
+            })
+          });
+          document.getElementById("depDesc").value = "";
+          toast("Yatırma kaydedildi.");
+          await loadAll(false);
+        } catch (e) { toast(e.message, true); }
+      });
+    }
+
+    async function doWithdraw() {
+      await busy("bW", async () => {
+        try {
+          await callApi(ROUTES.withdraw, {
+            method: "POST",
+            body: JSON.stringify({
+              accountId: Number(document.getElementById("wAcc").value),
+              amount: Number(document.getElementById("wAmt").value),
+              description: document.getElementById("wDesc").value.trim()
+            })
+          });
+          document.getElementById("wDesc").value = "";
+          toast("Çekme kaydedildi.");
+          await loadAll(false);
+        } catch (e) { toast(e.message, true); }
+      });
+    }
+
+    function drawAccounts() {
+      const q = (document.getElementById("qAcc")?.value || "").trim().toLowerCase();
+      const cur = document.getElementById("fCurr")?.value || "";
+      const stFilter = document.getElementById("fStatus")?.value || "";
+
+      const list = db.accounts.filter(a => {
+        const id = a.id ?? a.Id;
+        const no = String((a.accountNumber ?? a.AccountNumber) || "").toLowerCase();
+        const name = ownerOf(a).toLowerCase();
+        const active = isActiveStatus(a.status ?? a.Status);
+        const matchStatus = !stFilter
+          || (stFilter === "active" && active)
+          || (stFilter === "passive" && !active);
+        return (!q || name.includes(q) || no.includes(q) || String(id).includes(q))
+          && (!cur || a.currency === cur)
+          && matchStatus;
+      });
+
+      document.getElementById("accCards").innerHTML = list.length
+        ? list.map(a => {
+            const id = a.id ?? a.Id;
+            const cid = a.customerId ?? a.CustomerId;
+            const no = (a.accountNumber ?? a.AccountNumber) || "";
+            const name = ownerOf(a);
+            const stRaw = a.status ?? a.Status ?? 0;
+            const active = isActiveStatus(stRaw);
+            const statusArg = typeof stRaw === "number" ? stRaw : JSON.stringify(String(stRaw));
+            return `
+              <div class="card ${active ? "" : "passive"}">
+                <div class="card-top">
+                  <span class="mono">#${id} · ${esc(name)}</span>
+                  <span class="tag ${active ? "in" : "out"}">${active ? "Aktif" : "Pasif"}</span>
+                </div>
+                <div class="bal mono">${money(a.balance)} <span style="font-size:13px; color:var(--primary-dark);">${esc(a.currency)}</span></div>
+                <div class="meta">
+                  <span class="mono">${esc(no || "No yok")}</span>
+                  ${no ? `<button class="sm" onclick="copyVal('${esc(no)}')">Kopyala</button>` : ""}
+                </div>
+                <div class="meta">
+                  <span>Müşteri #${cid}</span>
+                  <button class="sm" onclick="filterByAccount(${id})">Hareketleri</button>
+                </div>
+                <div class="card-btns">
+                  <button class="sm" onclick="pick('source', ${id})">Gönderen</button>
+                  <button class="sm" onclick="pick('dest', ${id})">Alıcı</button>
+                  <button class="sm" onclick="pick('deposit', ${id})">Yatır</button>
+                  <button class="sm" onclick="toggleAccountStatus(${id}, ${statusArg})">${active ? "Pasife Al" : "Aktif Yap"}</button>
+                </div>
+              </div>
+            `;
+          }).join("")
+        : `<span class="brand-sub">Kayıt bulunamadı.</span>`;
+    }
+
+    function dirOf(kind) {
+      const s = String(kind || "").toLowerCase();
+      if (s.includes("debit") || s.includes("withdraw")) return "out";
+      if (s.includes("credit") || s.includes("deposit")) return "in";
+      return "";
+    }
+
+    function buildTxQueryUrl() {
+      const params = new URLSearchParams();
+      const accId = document.getElementById("fltAcc").value;
+      const type = document.getElementById("fltType").value;
+      const fromDate = document.getElementById("fltFrom").value;
+      const toDate = document.getElementById("fltTo").value;
+      const minAmt = document.getElementById("fltMin").value;
+      const maxAmt = document.getElementById("fltMax").value;
+      const [sortBy, sortDir] = (document.getElementById("fltSort").value || "date:desc").split(":");
+      const pageSize = Number(document.getElementById("fltSize").value || 20);
+
+      if (accId) params.set("accountId", accId);
+      if (type) params.set("type", type);
+      if (fromDate) params.set("fromDate", `${fromDate}T00:00:00Z`);
+      if (toDate) params.set("toDate", `${toDate}T23:59:59.999Z`);
+      if (minAmt !== "") params.set("minAmount", minAmt);
+      if (maxAmt !== "") params.set("maxAmount", maxAmt);
+      params.set("sortBy", sortBy);
+      params.set("sortDir", sortDir);
+      params.set("page", String(db.txPage));
+      params.set("pageSize", String(pageSize));
+
+      return `${ROUTES.transactions}?${params.toString()}`;
+    }
+
+    async function loadTransactions() {
+      try {
+        const res = await callApi(buildTxQueryUrl());
+        if (res && Array.isArray(res.items)) {
+          db.txItems = res.items;
+          db.txTotal = Number(res.totalCount ?? res.items.length);
+          db.txPage = Number(res.page ?? db.txPage);
+          db.txTotalPages = Math.max(1, Number(res.totalPages ?? 1));
+        } else {
+          const arr = Array.isArray(res) ? res : [];
+          db.txItems = arr;
+          db.txTotal = arr.length;
+          db.txPage = 1;
+          db.txTotalPages = 1;
+        }
+        document.getElementById("sTx").textContent = String(db.txTotal);
+        drawTx();
+      } catch (e) {
+        document.getElementById("txRows").innerHTML = `<tr><td colspan="7" class="brand-sub">${esc(e.message)}</td></tr>`;
+      }
+    }
+
+    function applyTxFilters() {
+      db.txPage = 1;
+      loadTransactions();
+    }
+
+    function resetTxFilters() {
+      document.getElementById("fltAcc").value = "";
+      document.getElementById("fltType").value = "";
+      document.getElementById("fltFrom").value = "";
+      document.getElementById("fltTo").value = "";
+      document.getElementById("fltMin").value = "";
+      document.getElementById("fltMax").value = "";
+      document.getElementById("fltSort").value = "date:desc";
+      document.getElementById("fltSize").value = "20";
+      db.txPage = 1;
+      loadTransactions();
+    }
+
+    function changePage(delta) {
+      const next = db.txPage + delta;
+      if (next < 1 || next > db.txTotalPages) return;
+      db.txPage = next;
+      loadTransactions();
+    }
+
+    function drawTx() {
+      const rows = db.txItems;
+      document.getElementById("txRows").innerHTML = rows.length
+        ? rows.map(t => {
+            const id = t.id ?? t.Id;
+            const kind = String(t.type ?? t.transactionType ?? "");
+            const cls = dirOf(kind);
+            const acc = db.accInfo.get(Number(t.accountId ?? t.AccountId));
+            const accId = t.accountId ?? t.AccountId;
+            const label = acc ? `#${accId} · ${esc(acc.owner)}` : `#${accId}`;
+            return `
+              <tr onclick="openTxDetail(${id})">
+                <td class="mono">#${id}</td>
+                <td class="mono">${esc(fmtDate(t.createdAt ?? t.CreatedAt))}</td>
+                <td class="mono">${label}</td>
+                <td><span class="tag ${cls}">${esc(kind)}</span></td>
+                <td class="mono" style="color:var(--text); font-weight:700;">${money(t.amount ?? t.Amount)}</td>
+                <td class="mono">${esc(t.transferGroupId ?? t.TransferGroupId ?? "—")}</td>
+                <td>${esc(t.description ?? t.Description ?? "—")}</td>
+              </tr>
+            `;
+          }).join("")
+        : `<tr><td colspan="7" class="brand-sub">Hareket bulunamadı.</td></tr>`;
+
+      document.getElementById("txPagerInfo").textContent = `${db.txTotal} kayıt`;
+      document.getElementById("txPageLabel").textContent = `Sayfa ${db.txPage} / ${db.txTotalPages}`;
+      document.getElementById("btnPrevPage").disabled = db.txPage <= 1;
+      document.getElementById("btnNextPage").disabled = db.txPage >= db.txTotalPages;
+    }
+
+    async function openTxDetail(id) {
+      try {
+        const t = await callApi(ROUTES.transactionById(id));
+        const acc = db.accInfo.get(Number(t.accountId ?? t.AccountId));
+        const rel = t.relatedAccountId ?? t.RelatedAccountId;
+        const fields = [
+          ["İşlem ID", `#${t.id ?? t.Id}`],
+          ["İşlem No", t.transactionNumber ?? t.TransactionNumber ?? "—"],
+          ["Tür / Durum", `${t.type ?? "—"} / ${t.status ?? "—"}`],
+          ["Tutar", `${money(t.amount ?? t.Amount)} ${esc(acc?.currency || "")}`],
+          ["Hesap", acc ? `#${acc.id} · ${acc.owner} (${acc.no})` : `#${t.accountId}`],
+          ["İlgili Hesap", rel ? `#${rel}` : "—"],
+          ["Transfer Grup ID", t.transferGroupId ?? t.TransferGroupId ?? "—"],
+          ["Tarih", fmtDate(t.createdAt ?? t.CreatedAt)],
+          ["Açıklama", t.description ?? t.Description ?? "—"],
+          ["Hata Nedeni", t.failureReason ?? t.FailureReason ?? "—"]
+        ];
+
+        document.getElementById("txDetailContent").innerHTML = fields.map(([k, v]) => `
+          <div>
+            <div class="detail-k">${esc(k)}</div>
+            <div class="detail-v mono">${esc(v)}</div>
+          </div>
+        `).join("");
+
+        document.getElementById("txDetailBox").classList.remove("hidden");
+      } catch (e) {
+        toast(e.message, true);
+      }
+    }
+
+    function closeTxDetail() {
+      document.getElementById("txDetailBox").classList.add("hidden");
+    }
+
+    async function loadAll(showMsg = false) {
+      db.custNames.clear();
+      db.accInfo.clear();
+      let ok = false;
+
+      try {
+        const custs = await callApi(ROUTES.customers);
+        ok = true;
+        const arr = Array.isArray(custs) ? custs : [];
+        for (const c of arr) {
+          const cid = Number(c.id ?? c.Id);
+          const cname = c.fullName ?? c.FullName;
+          if (!Number.isNaN(cid) && cname) db.custNames.set(cid, cname);
+        }
+        const sel = document.getElementById("aCust");
+        const prev = sel.value;
+        sel.innerHTML = arr.length
+          ? arr.map(c => `<option value="${c.id ?? c.Id}">#${c.id ?? c.Id} · ${esc(c.fullName ?? c.FullName)}</option>`).join("")
+          : `<option value="">Müşteri yok</option>`;
+        if (prev && [...sel.options].some(o => o.value === prev)) sel.value = prev;
+      } catch {}
+
+      try {
+        const accs = await callApi(ROUTES.accounts);
+        ok = true;
+        db.accounts = Array.isArray(accs) ? accs : [];
+        document.getElementById("sAccounts").textContent = String(db.accounts.length);
+        const trySum = db.accounts
+          .filter(a => a.currency === "TRY")
+          .reduce((s, a) => s + Number(a.balance || 0), 0);
+        document.getElementById("sBalance").textContent = `${money(trySum)} ₺`;
+
+        const opts = db.accounts.map(a => {
+          const id = a.id ?? a.Id;
+          const owner = ownerOf(a);
+          const no = (a.accountNumber ?? a.AccountNumber) || a.currency;
+          const active = isActiveStatus(a.status ?? a.Status);
+          db.accInfo.set(Number(id), { id, owner, no, currency: a.currency, active });
+          return `<option value="${id}">#${id} · ${esc(owner)} · ${esc(no)} (${money(a.balance)} ${esc(a.currency)})${active ? "" : " [Pasif]"}</option>`;
+        }).join("");
+
+        for (const id of ["trSrc", "trDst", "depAcc", "wAcc"]) {
+          const el = document.getElementById(id);
+          const prev = el.value;
+          el.innerHTML = opts || `<option value="">Hesap yok</option>`;
+          if (prev && [...el.options].some(o => o.value === prev)) el.value = prev;
+        }
+
+        const fltAccEl = document.getElementById("fltAcc");
+        const prevFltAcc = fltAccEl.value;
+        fltAccEl.innerHTML = `<option value="">Tüm Hesaplar</option>${opts}`;
+        if (prevFltAcc && [...fltAccEl.options].some(o => o.value === prevFltAcc)) fltAccEl.value = prevFltAcc;
+
+        drawAccounts();
+      } catch (e) {
+        document.getElementById("accCards").innerHTML = `<span class="brand-sub">${esc(e.message)}</span>`;
+      }
+
+      await loadTransactions();
+
+      const pill = document.getElementById("pingPill");
+      const ping = document.getElementById("pingStatus");
+      pill.classList.toggle("err", !ok);
+      ping.textContent = ok
+        ? `bağlı · ${new Date().toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit", second: "2-digit" })}`
+        : "bağlantı hatası";
+
+      if (showMsg && ok) toast("Güncellendi.");
+    }
+
+    loadAll(false);
+  </script>
+</body>
+</html>
